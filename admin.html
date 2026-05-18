@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMIN - DEV Tạ Linh</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a001f;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: rgba(0, 3, 8, 0.95);
+            border: 2px solid #00ffff;
+            border-radius: 20px;
+            padding: 30px;
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #1a0033;
+            border: 1px solid #00ffff;
+            border-radius: 8px;
+            color: #fff;
+        }
+        
+        button {
+            padding: 12px 25px;
+            margin: 8px 5px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .btn-save {
+            background: #00ff88;
+            color: #000;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00ff88;
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 9999;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loginScreen" class="container">
+        <h1><i class="fas fa-lock"></i> ADMIN LOGIN</h1>
+        <input type="password" id="pass" placeholder="Nhập mật khẩu" style="max-width:350px; margin:20px auto; display:block;">
+        <button onclick="checkPassword()" style="background:#00ffff; color:#000; padding:12px 50px;">ĐĂNG NHẬP</button>
+    </div>
+
+    <div id="adminPanel" class="container" style="display:none;">
+        <h1>🔧 ADMIN PANEL - DEV TẠ LINH</h1>
+
+        <h2>Quản lý Dịch Vụ</h2>
+        <input type="text" id="title" placeholder="Tên dịch vụ" value="BẢNG GIÁ DỊCH VỤ">
+        <textarea id="items" rows="10" placeholder="Mỗi dòng: Tên | Giá"></textarea>
+        <button class="btn-save" onclick="saveService()">💾 Lưu Dịch Vụ</button>
+
+        <h2>🎵 Nhạc YouTube (Dán link đầy đủ)</h2>
+        <textarea id="youtubeLinks" rows="5" placeholder="Dán từng link YouTube một dòng..."></textarea>
+        <button class="btn-save" onclick="saveSongs()">💾 Lưu Nhạc</button>
+
+        <h2>🔲 Link QR Code</h2>
+        <input type="text" id="qrLink" placeholder="Dán link hình QR Code (ảnh)">
+        <button class="btn-save" onclick="saveQR()">💾 Lưu QR Code</button>
+
+        <hr>
+        <button onclick="resetData()" style="background:#ff4444; color:white; width:100%; padding:15px;">🗑️ XÓA TOÀN BỘ DỮ LIỆU</button>
+        <a href="index.html" style="color:#00ffff; display:block; margin-top:20px;">← Về Trang Chính</a>
+    </div>
+
+    <div id="toast" class="toast">✅ Đã lưu thành công!</div>
+
+    <script>
+        const encodedAdminPass = "VGFMaW5oMjUwNA==";
+        const SECRET_KEY = "TaLinhDev2026SecureKey";
+
+        function encrypt(data) {
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode(data);
+            let encrypted = '';
+            for (let i = 0; i < bytes.length; i++) {
+                encrypted += String.fromCharCode(bytes[i] ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length));
+            }
+            return btoa(encrypted);
+        }
+
+        function decrypt(encryptedData) {
+            if (!encryptedData) return null;
+            try {
+                const decoded = atob(encryptedData);
+                let decryptedBytes = [];
+                for (let i = 0; i < decoded.length; i++) {
+                    decryptedBytes.push(decoded.charCodeAt(i) ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length));
+                }
+                return new TextDecoder().decode(new Uint8Array(decryptedBytes));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('pass').value;
+            if (input === atob(encodedAdminPass)) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+            } else {
+                alert("❌ Mật khẩu sai!");
+            }
+        }
+
+        function extractVideoId(url) {
+            const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function saveService() {
+            let services = [];
+            const enc = localStorage.getItem('services_enc');
+            if (enc) {
+                const dec = decrypt(enc);
+                if (dec) try {
+                    services = JSON.parse(dec);
+                } catch (e) {}
+            }
+
+            const title = document.getElementById('title').value.trim();
+            const text = document.getElementById('items').value.trim();
+
+            if (!title || !text) return alert("Vui lòng nhập đầy đủ!");
+
+            const items = text.split('\n')
+                .map(line => line.split('|').map(x => x.trim()))
+                .filter(i => i.length === 2 && i[0] && i[1]);
+
+            services = services.filter(s => s.title !== title);
+            services.push({
+                title,
+                items
+            });
+
+            localStorage.setItem('services_enc', encrypt(JSON.stringify(services)));
+            showToast();
+            alert("✅ Lưu dịch vụ thành công!");
+        }
+
+        function saveSongs() {
+            const linksText = document.getElementById('youtubeLinks').value.trim();
+            if (!linksText) return alert("Vui lòng dán ít nhất 1 link YouTube!");
+
+            const lines = linksText.split('\n');
+            const songs = [];
+
+            lines.forEach(line => {
+                const url = line.trim();
+                if (url) {
+                    const id = extractVideoId(url);
+                    if (id) songs.push(id);
+                }
+            });
+
+            if (songs.length === 0) return alert("Không tìm thấy ID YouTube nào!");
+
+            localStorage.setItem('songs_enc', encrypt(JSON.stringify(songs)));
+            showToast();
+            alert(`✅ Đã lưu ${songs.length} bài nhạc!`);
+        }
+
+        function saveQR() {
+            const qrLink = document.getElementById('qrLink').value.trim();
+            if (qrLink) {
+                localStorage.setItem('qrLink_enc', encrypt(qrLink));
+                showToast();
+                alert("✅ Đã lưu QR Code!");
+            } else {
+                alert("Vui lòng dán link QR Code!");
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 2000);
+        }
+
+        function resetData() {
+            if (confirm("Xóa toàn bộ dữ liệu?")) {
+                localStorage.clear();
+                alert("Đã xóa tất cả!");
+            }
+        }
+    </script>
+</body>
+
+</html>

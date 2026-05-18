@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>DEV Tạ Linh | FILE REG • AIMLOCK • MENU</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(45deg, #0a001f, #1a0033);
+            color: #fff;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .snowflake {
+            position: absolute;
+            color: #ffffff;
+            text-shadow: 0 0 8px #88f7ff;
+            animation: snowfall linear infinite;
+            opacity: 0.85;
+        }
+        
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        
+        .beacon-card {
+            position: relative;
+            z-index: 3;
+            max-width: 620px;
+            width: 95%;
+            margin: 15px auto;
+            background: rgba(0, 3, 8, 0.95);
+            border-radius: 24px;
+            padding: 20px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
+        }
+        
+        .glitch {
+            font-size: clamp(30px, 7vw, 42px);
+            font-weight: 900;
+            text-align: center;
+            color: #00ffff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+        
+        .section {
+            background: rgba(0, 50, 65, 0.65);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 16px;
+            max-height: 55vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .section-title {
+            font-size: clamp(16px, 4.5vw, 19px);
+            font-weight: 800;
+            color: #00ffff;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #00ffff;
+            padding-bottom: 8px;
+        }
+        
+        .price-item {
+            padding: 13px 14px;
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.3s;
+            font-size: clamp(15px, 4vw, 16.5px);
+            margin-bottom: 5px;
+        }
+        
+        .price-item:hover,
+        .price-item:active {
+            background: rgba(0, 255, 255, 0.25);
+        }
+        
+        .music-control {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="snow-container" id="snowContainer"></div>
+
+    <div class="beacon-card">
+        <div class="music-control">
+            <button id="playBtn" style="background:none; border:none; color:#00ffff; font-size:24px; cursor:pointer;">⏸</button>
+            <button id="switchBtn" style="background:none; border:none; color:#00ffff; font-size:22px; cursor:pointer;">↔</button>
+        </div>
+
+        <div style="text-align:center; margin-bottom: 20px;">
+            <div class="glitch">TẠ LINH</div>
+            <p style="color:#ff00ff; font-size: clamp(15px, 4vw, 18px);">⚡ FILE REG • AIMLOCK • MENU • PROXY ⚡</p>
+        </div>
+
+        <div id="services"></div>
+
+        <div style="text-align:center; margin: 25px 0 10px;">
+            <a href="https://zalo.me/0385022809" target="_blank" style="background: linear-gradient(90deg, #ff00ff, #00ffff); color: #000; padding: 16px 50px; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: clamp(15px, 4vw, 17px);">
+                💬 NHẮN ZALO NGAY
+            </a>
+        </div>
+    </div>
+
+    <!-- Popup QR -->
+    <div id="qrModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center; padding: 15px;">
+        <div style="background: #0a001f; padding: 18px; border-radius: 18px; border: 2px solid #00ffff; text-align: center; max-width: 310px; width: 100%;">
+            <h2 style="color:#00ffff; margin-bottom:8px; font-size:17px;">📱 THANH TOÁN</h2>
+            <div id="orderInfo" style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin:10px 0; text-align:left; font-size:13.5px;"></div>
+            <img id="qrImage" src="" alt="QR Code" style="max-width:240px; width:100%; border-radius:12px; margin:10px 0;">
+            <p style="margin:8px 0; color:#0f0; font-size:13.5px;">Quét mã QR để thanh toán</p>
+            <div>
+                <button onclick="copyOrderInfo()" style="background:#00ccff; color:#000; border:none; padding:9px 18px; border-radius:50px; margin:5px; cursor:pointer; font-size:13px;">📋 Copy Đơn</button>
+                <button onclick="confirmTransferred()" style="background:linear-gradient(45deg,#00ff88,#00cc66); color:#000; border:none; padding:10px 22px; border-radius:50px; margin:5px; cursor:pointer; font-weight:bold;">✅ Tôi đã chuyển khoản</button>
+                <button onclick="closeQRModal()" style="background:#ff4444; color:white; border:none; padding:9px 18px; border-radius:50px; margin:5px; cursor:pointer; font-size:13px;">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <iframe id="youtubePlayer" width="1" height="1" style="position:fixed; bottom:-100px; opacity:0;" allow="autoplay" src=""></iframe>
+
+    <script>
+        const SECRET_KEY = "TaLinhDev2026SecureKey";
+
+        function decrypt(encryptedData) {
+            if (!encryptedData) return null;
+            try {
+                const decoded = atob(encryptedData);
+                let decryptedBytes = [];
+                for (let i = 0; i < decoded.length; i++) {
+                    decryptedBytes.push(decoded.charCodeAt(i) ^ SECRET_KEY.charCodeAt(i % SECRET_KEY.length));
+                }
+                return new TextDecoder().decode(new Uint8Array(decryptedBytes));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function loadData() {
+            let html = '';
+            const enc = localStorage.getItem('services_enc');
+            if (enc) {
+                const dec = decrypt(enc);
+                if (dec) {
+                    try {
+                        const services = JSON.parse(dec);
+                        services.forEach(s => {
+                            html += `<div class="section">
+                                <div class="section-title">${s.title}</div>`;
+                            s.items.forEach(item => {
+                                html += `<div class="price-item" onclick="selectPackage('${s.title} - ${item[0]}', '${item[1]}')">
+                                    <span>${item[0]}</span>
+                                    <span style="color:#00ff88; font-weight:bold;">${item[1]}</span>
+                                </div>`;
+                            });
+                            html += `</div>`;
+                        });
+                    } catch (e) {}
+                }
+            }
+            document.getElementById('services').innerHTML = html || '<p style="text-align:center;color:#888;padding:40px;">Chưa có dữ liệu...</p>';
+        }
+
+        let currentOrder = {};
+
+        function selectPackage(name, price) {
+            currentOrder = {
+                name,
+                price
+            };
+            if (confirm(`Bạn muốn mua:\n${name}\nGiá: ${price} VNĐ\n\nXác nhận?`)) {
+                const qrEnc = localStorage.getItem('qrLink_enc');
+                const qrLink = qrEnc ? decrypt(qrEnc) : null;
+
+                document.getElementById('orderInfo').innerHTML = `<strong>Đơn hàng:</strong><br>${name}<br><strong>Giá:</strong> ${price} VNĐ`;
+                if (qrLink) document.getElementById('qrImage').src = qrLink;
+                document.getElementById('qrModal').style.display = 'flex';
+            }
+        }
+
+        function copyOrderInfo() {
+            const text = `Đơn hàng: ${currentOrder.name}\nGiá: ${currentOrder.price} VNĐ`;
+            navigator.clipboard.writeText(text).then(() => alert("✅ Đã copy!"));
+        }
+
+        function confirmTransferred() {
+            alert(`✅ Cảm ơn bạn đã mua ${currentOrder.name}!\n\nVui lòng gửi ảnh bill qua Zalo.`);
+            closeQRModal();
+            window.open('https://zalo.me/0385022809', '_blank');
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').style.display = 'none';
+        }
+
+        // Nhạc + Tuyết
+        let songs = ["3jH2MkfO0NQ", "tIAV-wnc3sI"];
+        const encSongs = localStorage.getItem('songs_enc');
+        if (encSongs) {
+            const dec = decrypt(encSongs);
+            if (dec) songs = JSON.parse(dec);
+        }
+        let currentSong = 0;
+        const player = document.getElementById('youtubePlayer');
+
+        function loadMusic() {
+            player.src = `https://www.youtube.com/embed/${songs[currentSong]}?autoplay=1&loop=1&playlist=${songs[currentSong]}&controls=0`;
+        }
+
+        window.onload = () => {
+            loadData();
+            loadMusic();
+        };
+
+        document.getElementById('playBtn').onclick = () => {
+            if (player.src.includes('autoplay=1')) {
+                player.src = player.src.replace('autoplay=1', 'autoplay=0');
+                document.getElementById('playBtn').innerHTML = '▶';
+            } else {
+                loadMusic();
+                document.getElementById('playBtn').innerHTML = '⏸';
+            }
+        };
+
+        document.getElementById('switchBtn').onclick = () => {
+            currentSong = (currentSong + 1) % songs.length;
+            loadMusic();
+        };
+
+        function createSnowflake() {
+            const snow = document.createElement('div');
+            snow.className = 'snowflake';
+            snow.textContent = ['❄️', '❅', '❆'][Math.floor(Math.random() * 3)];
+            snow.style.left = Math.random() * 100 + 'vw';
+            snow.style.fontSize = Math.random() * 16 + 14 + 'px';
+            snow.style.animationDuration = Math.random() * 10 + 12 + 's';
+            document.getElementById('snowContainer').appendChild(snow);
+            setTimeout(() => snow.remove(), 30000);
+        }
+        setInterval(createSnowflake, 150);
+        for (let i = 0; i < 35; i++) setTimeout(createSnowflake, i * 80);
+    </script>
+</body>
+
+</html>
